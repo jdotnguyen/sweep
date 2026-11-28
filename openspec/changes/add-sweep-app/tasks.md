@@ -68,7 +68,7 @@
 ## 8. Release readiness
 
 - [x] 8.1 Write the README (what Sweep does, screenshots, safety model, tiers, privacy and no-telemetry statement, build instructions), and verify the build instructions work from a fresh clone
-- [ ] 8.2 Add a CI release workflow that builds MSI/NSIS installers on tag, and verify a test tag produces downloadable artifacts
+- [x] 8.2 Add a CI release workflow that builds MSI/NSIS installers on tag, and verify a test tag produces downloadable artifacts
 - [ ] 8.3 Run an end-to-end check on a real Windows 11 machine: scan C:, review, clean SAFE items to the Recycle Bin, confirm History, restore one item. Record the results in `docs/testing.md`.
 
 ## 9. Spikes
