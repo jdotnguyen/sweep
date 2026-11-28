@@ -129,9 +129,15 @@ pub fn scan(
         let progress = progress.clone();
         let done = done.clone();
         std::thread::spawn(move || {
+            // Wakes every 25 ms so a finished scan is never kept waiting,
+            // and reports every 250 ms.
+            let mut last = Instant::now();
             while !done.load(Ordering::Relaxed) {
-                std::thread::sleep(Duration::from_millis(250));
-                on_progress(progress.snapshot(started));
+                std::thread::sleep(Duration::from_millis(25));
+                if last.elapsed() >= Duration::from_millis(250) {
+                    last = Instant::now();
+                    on_progress(progress.snapshot(started));
+                }
             }
         })
     };
@@ -176,7 +182,7 @@ fn walk(
         current.push_str(&path.to_string_lossy());
     }
 
-    let entries = match platform.read_dir(path) {
+    let entries = match platform.read_dir_until(path, &|| progress.cancelled()) {
         Ok(entries) => entries,
         Err(_) => {
             dir.kind = NodeKind::Inaccessible;

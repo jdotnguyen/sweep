@@ -107,6 +107,10 @@ impl Platform for Windows {
     }
 
     fn read_dir(&self, path: &Path) -> io::Result<Vec<RawEntry>> {
+        self.read_dir_until(path, &|| false)
+    }
+
+    fn read_dir_until(&self, path: &Path, stop: &dyn Fn() -> bool) -> io::Result<Vec<RawEntry>> {
         let name = long_path(path);
         let handle = unsafe {
             CreateFileW(
@@ -131,6 +135,9 @@ impl Platform for Windows {
         let mut out = Vec::new();
         let mut class = FileIdBothDirectoryRestartInfo;
         loop {
+            if stop() {
+                break;
+            }
             let ok = unsafe {
                 GetFileInformationByHandleEx(
                     handle.0,
@@ -252,6 +259,26 @@ mod tests {
         assert!(entries[0].allocated >= 10_000, "allocated {}", entries[0].allocated);
         assert!(entries[0].file_id.is_some());
         assert_eq!(entries[1].kind, EntryKind::Dir);
+    }
+
+    #[test]
+    fn listing_stops_between_batches_when_asked() {
+        let dir = tempfile::tempdir().unwrap();
+        for i in 0..3000 {
+            std::fs::write(dir.path().join(format!("file-with-a-longish-name-{i:05}.tmp")), b"").unwrap();
+        }
+        assert_eq!(Windows.read_dir(dir.path()).unwrap().len(), 3000);
+        // Stop at once: nothing listed.
+        assert!(Windows.read_dir_until(dir.path(), &|| true).unwrap().is_empty());
+        // Stop after the first batch: some, not all.
+        let calls = std::cell::Cell::new(0);
+        let partial = Windows
+            .read_dir_until(dir.path(), &|| {
+                calls.set(calls.get() + 1);
+                calls.get() > 1
+            })
+            .unwrap();
+        assert!(!partial.is_empty() && partial.len() < 3000, "{}", partial.len());
     }
 
     #[test]

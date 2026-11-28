@@ -58,6 +58,13 @@ pub trait Platform: Send + Sync {
     /// Lists one directory without following links.
     fn read_dir(&self, path: &Path) -> io::Result<Vec<RawEntry>>;
 
+    /// Like `read_dir`, but gives up between batches once `stop` returns
+    /// true, returning what it has, so a cancel never waits for a huge folder.
+    fn read_dir_until(&self, path: &Path, stop: &dyn Fn() -> bool) -> io::Result<Vec<RawEntry>> {
+        let _ = stop;
+        self.read_dir(path)
+    }
+
     /// Moves items to the Recycle Bin / Trash. One result per path, in order.
     fn trash(&self, paths: &[PathBuf]) -> Vec<io::Result<()>>;
 
