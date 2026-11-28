@@ -6,7 +6,7 @@
 - [x] 1.2 Add Vitest, Playwright, svelte-check, and the `test`, `test:ui`, `test:rust`, `check` scripts (mirroring agent-deck) and verify each script runs successfully on the empty app
 - [x] 1.3 Add a `.gitignore` covering `node_modules/`, `dist/`, `src-tauri/target/`, and test output, and verify `git status` is clean after a build
 - [x] 1.4 Create the Rust module skeleton (`scan`, `rules`, `classify`, `plan`, `exec`, `history`, `platform` with a `Platform` trait, `windows.rs`, and `macos.rs`/`linux.rs` stubs) and verify `cargo check` passes
-- [ ] 1.5 Add a GitHub Actions workflow (Windows runner) running check, unit tests, and cargo tests on push and PR, and verify it passes on the first push
+- [x] 1.5 Add a GitHub Actions workflow (Windows runner) running check, unit tests, and cargo tests on push and PR, and verify it passes on the first push
 
 ## 2. Disk scanning (spec: disk-scan)
 
