@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sweep-app/sweep/rules/rules.schema.json",
+  "title": "Sweep rule pack",
+  "description": "A list of rules that tell Sweep what a folder or file is and how safe it is to remove. See rules/README.md.",
+  "type": "array",
+  "items": { "$ref": "#/$defs/rule" },
+  "$defs": {
+    "nonEmpty": { "type": "string", "pattern": "\\S" },
+    "anchoredPath": {
+      "type": "string",
+      "description": "Absolute location starting with an anchor, using / separators. * matches one segment, ** any number.",
+      "pattern": "^(%SYSTEMDRIVE%|%WINDIR%|%PROGRAMFILES%|%PROGRAMFILES\\(X86\\)%|%PROGRAMDATA%|%USERPROFILE%|%APPDATA%|%LOCALAPPDATA%|%TEMP%|~)(/[^\\\\]*)?$"
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "os", "category", "tier", "match", "what", "creator", "if_removed", "restore", "action", "sources"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Unique kebab-case id." },
+        "name": { "$ref": "#/$defs/nonEmpty", "description": "Display name, e.g. \"Chrome cache\"." },
+        "os": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["windows", "macos", "linux"] }
+        },
+        "category": {
+          "enum": ["temporary-files", "browser-caches", "windows-leftovers", "app-caches", "games", "developer", "user-data", "system"]
+        },
+        "tier": {
+          "enum": ["SAFE", "SAFE*", "CAUTION", "DANGER"],
+          "description": "SAFE: regenerates, no impact. SAFE*: regenerates at a cost. CAUTION: user data or hard to recreate. DANGER: breaks the OS or apps."
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "paths": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/anchoredPath" } },
+            "dir_name": { "type": "string", "pattern": "^[^/\\\\*?]+$" },
+            "requires_sibling": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } }
+          },
+          "oneOf": [
+            { "required": ["paths"], "not": { "anyOf": [{ "required": ["dir_name"] }, { "required": ["requires_sibling"] }] } },
+            { "required": ["dir_name", "requires_sibling"], "not": { "required": ["paths"] } }
+          ]
+        },
+        "what": { "$ref": "#/$defs/nonEmpty", "description": "What the item is." },
+        "creator": { "$ref": "#/$defs/nonEmpty", "description": "What creates it." },
+        "if_removed": { "$ref": "#/$defs/nonEmpty", "description": "What happens if it is removed." },
+        "restore": { "$ref": "#/$defs/nonEmpty", "description": "How to get it back." },
+        "action": {
+          "type": "string",
+          "pattern": "^(delete|none|native:(apps-uninstall|dism-cleanup|storage-sense|docker-prune|disk-cleanup))$"
+        },
+        "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "needs_admin": { "type": "boolean", "default": false },
+        "contents_only": { "type": "boolean", "default": false, "description": "Clean what is inside but keep the folder." },
+        "item_only": { "type": "boolean", "default": false, "description": "The rule describes only the matched item; its contents are classified as if the rule did not exist." }
+      },
+      "if": { "properties": { "tier": { "const": "DANGER" } } },
+      "then": { "properties": { "action": { "not": { "const": "delete" } } } }
+    }
+  }
+}

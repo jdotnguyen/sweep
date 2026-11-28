@@ -1,0 +1,289 @@
+# Caches of common desktop apps. Many are Electron apps that share the
+# Chromium cache layout (Cache, Code Cache, GPUCache). Close the app first:
+# files it has open are locked and get skipped.
+
+- id: teams-cache
+  name: Microsoft Teams cache
+  os: [windows]
+  category: app-caches
+  tier: SAFE*
+  match:
+    paths:
+      - "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams"
+      - "%APPDATA%/Microsoft/Teams/Cache"
+      - "%APPDATA%/Microsoft/Teams/Code Cache"
+      - "%APPDATA%/Microsoft/Teams/GPUCache"
+      - "%APPDATA%/Microsoft/Teams/Service Worker/CacheStorage"
+  what: Cached chats, images and app data Teams keeps locally to start faster.
+  creator: Microsoft Teams
+  if_removed: >-
+    Teams starts slower once and may ask you to sign in again. Messages and
+    files live in the cloud and are not affected.
+  restore: Teams re-downloads what it needs.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Learn: Clear the Teams client cache"]
+
+- id: discord-cache
+  name: Discord cache
+  os: [windows]
+  category: app-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%APPDATA%/discord/Cache"
+      - "%APPDATA%/discord/Code Cache"
+      - "%APPDATA%/discord/GPUCache"
+  what: Images, videos and app code Discord cached while you chatted.
+  creator: Discord
+  if_removed: Images in chats load again the first time you see them.
+  restore: Rebuilt automatically.
+  action: delete
+  sources: ["Discord Support: Clearing Discord's cache"]
+
+- id: slack-cache
+  name: Slack cache
+  os: [windows]
+  category: app-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%APPDATA%/Slack/Cache"
+      - "%APPDATA%/Slack/Code Cache"
+      - "%APPDATA%/Slack/GPUCache"
+      - "%APPDATA%/Slack/Service Worker/CacheStorage"
+  what: Images, files and app code Slack cached locally.
+  creator: Slack
+  if_removed: Slack loads images again the first time. Messages live in the cloud.
+  restore: Rebuilt automatically.
+  action: delete
+  sources: ["Slack Help Center: Clear your Slack cache"]
+
+- id: zoom-recordings
+  name: Zoom recordings
+  os: [windows]
+  category: user-data
+  tier: CAUTION
+  match:
+    paths: ["%USERPROFILE%/Documents/Zoom"]
+  what: Meetings you recorded to your computer with Zoom.
+  creator: Zoom (local recording)
+  if_removed: Those recordings are gone unless you uploaded them somewhere.
+  restore: Only from a backup.
+  action: delete
+  sources: ["Zoom Support: Finding and viewing local recordings"]
+
+- id: spotify-cache
+  name: Spotify cache
+  os: [windows]
+  category: app-caches
+  tier: SAFE*
+  match:
+    paths:
+      - "%LOCALAPPDATA%/Spotify/Data"
+      - "%LOCALAPPDATA%/Packages/SpotifyAB.SpotifyMusic_zpdnekdrzrea0/LocalCache/Spotify/Data"
+  what: Music Spotify cached for smooth playback, including songs downloaded for offline listening.
+  creator: Spotify
+  if_removed: Songs stream again, and offline downloads must be downloaded again.
+  restore: Spotify rebuilds the cache as you listen.
+  action: delete
+  contents_only: true
+  sources: ["Spotify Support: Storage and data information (clearing the cache)"]
+
+- id: adobe-media-cache
+  name: Adobe media cache
+  os: [windows]
+  category: app-caches
+  tier: SAFE*
+  match:
+    paths:
+      - "%APPDATA%/Adobe/Common/Media Cache Files"
+      - "%APPDATA%/Adobe/Common/Media Cache"
+      - "%APPDATA%/Adobe/Common/Peak Files"
+  what: Conformed audio and preview files Premiere Pro, After Effects and Audition create for imported media.
+  creator: Adobe Premiere Pro, After Effects, Audition, Media Encoder
+  if_removed: Projects open slower the next time while media is re-indexed. Your projects and footage are untouched.
+  restore: Rebuilt automatically when you open a project.
+  action: delete
+  contents_only: true
+  sources: ["Adobe Help: Clean media cache in Premiere Pro"]
+
+- id: vscode-cache
+  name: VS Code cache
+  os: [windows]
+  category: developer
+  tier: SAFE
+  match:
+    paths:
+      - "%APPDATA%/Code/Cache"
+      - "%APPDATA%/Code/CachedData"
+      - "%APPDATA%/Code/CachedExtensionVSIXs"
+      - "%APPDATA%/Code/Code Cache"
+      - "%APPDATA%/Code/GPUCache"
+      - "%APPDATA%/Code/logs"
+  what: Compiled code, downloaded extension packages and logs VS Code keeps to start faster.
+  creator: Visual Studio Code
+  if_removed: VS Code starts a little slower once. Settings and extensions are untouched.
+  restore: Rebuilt automatically.
+  action: delete
+  sources: ["Visual Studio Code docs: Clean uninstall / user data folders"]
+
+- id: vscode-user
+  name: VS Code settings
+  os: [windows]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["%APPDATA%/Code/User"]
+  what: Your VS Code settings, keybindings, snippets and workspace history.
+  creator: Visual Studio Code
+  if_removed: VS Code forgets your settings unless Settings Sync is on.
+  restore: Settings Sync, or a backup.
+  action: none
+  sources: ["Visual Studio Code docs: Settings Sync"]
+
+# --- Games ---------------------------------------------------------------
+
+- id: steam-library
+  name: Steam games
+  os: [windows]
+  category: games
+  tier: DANGER
+  match:
+    paths: ["%PROGRAMFILES(X86)%/Steam/steamapps/common"]
+  what: Games installed through Steam.
+  creator: Steam
+  if_removed: Deleting game folders by hand confuses Steam; it may re-download them.
+  restore: Uninstall games from your Steam library instead — that frees the space cleanly.
+  action: none
+  sources: ["Steam Support: Uninstalling a game"]
+
+- id: steam-shader-cache
+  name: Steam shader cache
+  os: [windows]
+  category: games
+  tier: DANGER
+  match:
+    paths: ["%PROGRAMFILES(X86)%/Steam/steamapps/shadercache"]
+  what: Pre-compiled shaders Steam downloads so games stutter less.
+  creator: Steam Shader Pre-Caching
+  if_removed: Games may stutter while shaders compile again.
+  restore: >-
+    Sweep does not delete inside Program Files. Turn off Shader Pre-Caching
+    in Steam > Settings > Downloads to remove it.
+  action: none
+  sources: ["Steam Support: Shader Pre-Caching"]
+
+- id: steam-web-cache
+  name: Steam web cache
+  os: [windows]
+  category: games
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/Steam/htmlcache"]
+  what: Store pages, images and community content Steam's built-in browser cached.
+  creator: Steam
+  if_removed: The Steam store loads a little slower once.
+  restore: Rebuilt automatically.
+  action: delete
+  contents_only: true
+  sources: ["Steam Support: Clearing the web browser cache"]
+
+- id: epic-web-cache
+  name: Epic Games Launcher web cache
+  os: [windows]
+  category: games
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/EpicGamesLauncher/Saved/webcache", "%LOCALAPPDATA%/EpicGamesLauncher/Saved/webcache_4147", "%LOCALAPPDATA%/EpicGamesLauncher/Saved/webcache_4430"]
+  what: Store pages and images the Epic Games Launcher cached.
+  creator: Epic Games Launcher
+  if_removed: The launcher loads its pages again once.
+  restore: Rebuilt automatically.
+  action: delete
+  sources: ["Epic Games Support: Clearing the Epic Games Launcher webcache"]
+
+- id: epic-vault-cache
+  name: Epic marketplace downloads
+  os: [windows]
+  category: games
+  tier: SAFE*
+  match:
+    paths: ["%PROGRAMDATA%/Epic/EpicGamesLauncher/VaultCache"]
+  what: Downloaded Unreal Engine marketplace assets, kept so they can be added to projects again.
+  creator: Epic Games Launcher
+  if_removed: Assets are downloaded again the next time you add them to a project.
+  restore: Re-download from your Fab / marketplace library.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Epic Games Launcher: Vault cache location setting"]
+
+- id: nvidia-shader-cache
+  name: NVIDIA shader cache
+  os: [windows]
+  category: games
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/NVIDIA/DXCache", "%LOCALAPPDATA%/NVIDIA/GLCache", "%LOCALAPPDATA%/NVIDIA Corporation/NV_Cache"]
+  what: Shaders the NVIDIA driver compiled for your games and apps.
+  creator: NVIDIA graphics driver
+  if_removed: Games may stutter or load slower while shaders compile again.
+  restore: Rebuilt automatically.
+  action: delete
+  contents_only: true
+  sources: ["NVIDIA Control Panel: Shader Cache Size setting"]
+
+- id: amd-shader-cache
+  name: AMD shader cache
+  os: [windows]
+  category: games
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/AMD/DxCache", "%LOCALAPPDATA%/AMD/DxcCache", "%LOCALAPPDATA%/AMD/GLCache", "%LOCALAPPDATA%/AMD/VkCache"]
+  what: Shaders the AMD driver compiled for your games and apps.
+  creator: AMD Software (Adrenalin)
+  if_removed: Games may stutter or load slower while shaders compile again.
+  restore: Rebuilt automatically.
+  action: delete
+  contents_only: true
+  sources: ["AMD Software: Reset Shader Cache (Graphics settings)"]
+
+# --- Your files ------------------------------------------------------------
+
+- id: downloads
+  name: Downloads
+  os: [windows]
+  category: user-data
+  tier: CAUTION
+  match:
+    paths: ["%USERPROFILE%/Downloads"]
+  what: Files you downloaded. Often full of old installers and archives you no longer need — but also things you do.
+  creator: Your browser and other apps
+  if_removed: Everything in it is gone from this PC. Review it first; Sweep sends it to the Recycle Bin.
+  restore: From the Recycle Bin, or download again.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Downloads)"]
+
+- id: personal-folders
+  name: Personal folder
+  os: [windows]
+  category: user-data
+  tier: CAUTION
+  match:
+    paths:
+      - "%USERPROFILE%/Documents"
+      - "%USERPROFILE%/Desktop"
+      - "%USERPROFILE%/Pictures"
+      - "%USERPROFILE%/Videos"
+      - "%USERPROFILE%/Music"
+      - "%USERPROFILE%/OneDrive"
+      - "%USERPROFILE%/Saved Games"
+      - "%USERPROFILE%/source"
+  what: Your own files. Sweep does not know what is in here or whether you still need it.
+  creator: You
+  if_removed: Your files are gone from this PC.
+  restore: From the Recycle Bin, or a backup.
+  action: none
+  sources: ["Microsoft Support: Known folders in Windows"]

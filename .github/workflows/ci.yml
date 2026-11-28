@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the administrator helper
+        run: npm run prepare:helper
+
+      - name: Rust tests (includes rules validation)
+        run: npm run test:rust
+
+      - name: Rules schema validation
+        run: npm run validate:rules
+
+      - name: Install Playwright browser
+        run: npx playwright install msedge
+
+      - name: UI tests
+        run: npm run test:ui

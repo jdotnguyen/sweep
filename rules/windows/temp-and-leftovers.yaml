@@ -1,0 +1,251 @@
+# Temporary files and Windows leftovers.
+
+- id: user-temp
+  name: Your temporary files
+  os: [windows]
+  category: temporary-files
+  tier: SAFE
+  match:
+    paths: ["%TEMP%"]
+  what: Scratch files programs create while they run, such as installer leftovers and extraction folders.
+  creator: Every program you run, and Windows itself
+  if_removed: >-
+    Nothing you notice. Files a running program still uses are locked; Sweep
+    skips them.
+  restore: Not needed — programs create new ones as they need them.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: Temporary files)"]
+
+- id: windows-temp
+  name: Windows temporary files
+  os: [windows]
+  category: temporary-files
+  tier: SAFE
+  match:
+    paths: ["%WINDIR%/Temp"]
+  what: Scratch files that Windows services and installers create.
+  creator: Windows services, Windows Update and installers
+  if_removed: Nothing you notice. Files in use are skipped.
+  restore: Not needed — Windows creates new ones as it needs them.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: Temporary files)"]
+
+- id: windows-update-download
+  name: Windows Update downloads
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE*
+  match:
+    paths: ["%WINDIR%/SoftwareDistribution/Download"]
+  what: Update packages Windows Update downloaded. Installed ones are no longer needed.
+  creator: Windows Update
+  if_removed: >-
+    If an update is still pending, Windows downloads it again. Files Windows
+    Update is using are skipped.
+  restore: Windows Update re-downloads what it still needs.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Microsoft Learn: Windows Update troubleshooting — resetting the SoftwareDistribution folder"]
+
+- id: delivery-optimization
+  name: Delivery Optimization cache
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE
+  match:
+    paths: ["%WINDIR%/ServiceProfiles/NetworkService/AppData/Local/Microsoft/Windows/DeliveryOptimization"]
+  what: Update pieces Windows keeps to share with other PCs on your network.
+  creator: Windows Update Delivery Optimization
+  if_removed: Nothing you notice; sharing simply starts from scratch.
+  restore: Not needed.
+  action: native:disk-cleanup
+  sources: ["Microsoft Learn: Delivery Optimization for Windows updates"]
+
+- id: windows-minidump
+  name: Crash dumps (small)
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE*
+  match:
+    paths: ["%WINDIR%/Minidump"]
+  what: Small memory dumps written when Windows crashed (blue screens).
+  creator: Windows error reporting
+  if_removed: You lose the evidence needed to diagnose past crashes.
+  restore: Not possible; a new dump is written at the next crash.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Microsoft Learn: Overview of memory dump file options"]
+
+- id: windows-memory-dump
+  name: Crash dump (full)
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE*
+  match:
+    paths: ["%WINDIR%/MEMORY.DMP"]
+  what: The full memory dump from the last system crash. Often several GB.
+  creator: Windows error reporting
+  if_removed: You lose the evidence needed to diagnose that crash.
+  restore: Not possible; a new dump is written at the next crash.
+  action: native:disk-cleanup
+  sources: ["Microsoft Learn: Overview of memory dump file options"]
+
+- id: live-kernel-reports
+  name: Live kernel reports
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE*
+  match:
+    paths: ["%WINDIR%/LiveKernelReports"]
+  what: Diagnostic dumps Windows writes when a driver or device hangs without crashing.
+  creator: Windows kernel diagnostics
+  if_removed: You lose data for diagnosing past driver hangs.
+  restore: Not possible; new reports are written when problems recur.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Microsoft Learn: Live kernel dumps"]
+
+- id: cbs-logs
+  name: Component servicing logs
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE*
+  match:
+    paths: ["%WINDIR%/Logs/CBS"]
+  what: Logs of Windows updates and component installs. Can grow large after failed updates.
+  creator: Windows servicing (CBS)
+  if_removed: You lose history for troubleshooting past update failures. The current log is in use and skipped.
+  restore: Not needed; new logs are written.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Microsoft Learn: Windows Update log files"]
+
+- id: prefetch
+  name: Prefetch
+  os: [windows]
+  category: windows-leftovers
+  tier: SAFE*
+  match:
+    paths: ["%WINDIR%/Prefetch"]
+  what: Records of how programs start, used to launch them faster. Usually small.
+  creator: Windows Prefetcher
+  if_removed: Programs may start a little slower until Windows relearns them.
+  restore: Rebuilt automatically as you use programs.
+  action: delete
+  contents_only: true
+  needs_admin: true
+  sources: ["Microsoft Learn: Prefetch files"]
+
+- id: windows-old
+  name: Previous Windows installation (Windows.old)
+  os: [windows]
+  category: windows-leftovers
+  tier: CAUTION
+  match:
+    paths: ["%SYSTEMDRIVE%/Windows.old"]
+  what: >-
+    Your previous version of Windows, kept after an upgrade so you can go back.
+    Usually 10–30 GB. Windows removes it on its own after about 10 days.
+  creator: Windows Setup, during a feature upgrade
+  if_removed: >-
+    You can no longer roll back to the previous Windows version. Files you had
+    not moved from the old installation are lost.
+  restore: Not possible.
+  action: native:storage-sense
+  sources: ["Microsoft Support: Delete your previous version of Windows"]
+
+- id: windows-upgrade-leftovers
+  name: Upgrade leftovers
+  os: [windows]
+  category: windows-leftovers
+  tier: CAUTION
+  match:
+    paths: ["%SYSTEMDRIVE%/$Windows.~BT", "%SYSTEMDRIVE%/$Windows.~WS", "%SYSTEMDRIVE%/$WinREAgent"]
+  what: Temporary folders from a Windows upgrade or recovery update.
+  creator: Windows Setup and Windows Update
+  if_removed: An upgrade in progress would fail. Once it has finished, nothing is lost.
+  restore: Not needed after the upgrade completes.
+  action: native:disk-cleanup
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: Temporary Windows installation files)"]
+
+- id: user-crash-dumps
+  name: Program crash dumps
+  os: [windows]
+  category: temporary-files
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/CrashDumps"]
+  what: Memory dumps written when programs crashed.
+  creator: Windows Error Reporting
+  if_removed: You lose data for diagnosing those crashes.
+  restore: Not possible; new dumps are written at the next crash.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Learn: Collecting user-mode dumps"]
+
+- id: user-error-reports
+  name: Error reports
+  os: [windows]
+  category: temporary-files
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/Microsoft/Windows/WER"]
+  what: Problem reports queued or already sent to Microsoft.
+  creator: Windows Error Reporting
+  if_removed: Nothing you notice.
+  restore: Not needed.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: Windows error reports)"]
+
+- id: inet-cache
+  name: Internet cache (Windows)
+  os: [windows]
+  category: temporary-files
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/Microsoft/Windows/INetCache"]
+  what: Web content cached by Windows components and apps that use the system web engine.
+  creator: Windows and apps that use WinINet
+  if_removed: Some apps load web content again the first time.
+  restore: Rebuilt automatically.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: Temporary Internet Files)"]
+
+- id: explorer-thumbnail-cache
+  name: Thumbnail cache
+  os: [windows]
+  category: temporary-files
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/Microsoft/Windows/Explorer"]
+  what: Small previews of your pictures and videos, and cached icons, shown in File Explorer.
+  creator: File Explorer
+  if_removed: Folders with many pictures show previews a little slower the first time. Files in use are skipped.
+  restore: Rebuilt automatically as you browse.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: Thumbnails)"]
+
+- id: directx-shader-cache
+  name: DirectX shader cache
+  os: [windows]
+  category: games
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/D3DSCache"]
+  what: Compiled graphics shaders that make games and apps start faster.
+  creator: DirectX
+  if_removed: Games may stutter or load slower the first time while shaders are rebuilt.
+  restore: Rebuilt automatically.
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Support: Free up drive space in Windows (Disk Cleanup: DirectX Shader Cache)"]

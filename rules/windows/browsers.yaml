@@ -1,0 +1,174 @@
+# Web browsers. Profiles (passwords, bookmarks, history) are CAUTION;
+# only the cache folders inside them are SAFE. Close the browser first:
+# files it has open are locked and get skipped.
+
+# --- Chromium-based browsers share one layout -------------------------
+
+- id: chrome-cache
+  name: Chrome cache
+  os: [windows]
+  category: browser-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/*/Cache"
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/*/Code Cache"
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/*/GPUCache"
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/*/Service Worker/CacheStorage"
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/ShaderCache"
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/GrShaderCache"
+      - "%LOCALAPPDATA%/Google/Chrome/User Data/GraphiteDawnCache"
+  what: Copies of web pages, images, scripts and compiled graphics Chrome saved to load sites faster.
+  creator: Google Chrome
+  if_removed: Sites load a little slower until the cache refills. You stay signed in; bookmarks and passwords are untouched.
+  restore: Rebuilt automatically as you browse.
+  action: delete
+  sources: ["Google Chrome Help: Clear cache & cookies (cached images and files)"]
+
+- id: chrome-profile
+  name: Chrome profile
+  os: [windows]
+  category: browser-caches
+  tier: CAUTION
+  match:
+    paths: ["%LOCALAPPDATA%/Google/Chrome/User Data", "%LOCALAPPDATA%/Google/Chrome/User Data/*"]
+  what: Your Chrome profile — bookmarks, saved passwords, history, cookies, extensions and settings.
+  creator: Google Chrome
+  if_removed: >-
+    Chrome starts fresh. Anything not synced to your Google account —
+    passwords, bookmarks, history, extensions — is lost.
+  restore: Sign in to Chrome to restore synced data; the rest only from a backup.
+  action: none
+  sources: ["Google Chrome Help: Sync your bookmarks, passwords and settings"]
+
+- id: edge-cache
+  name: Edge cache
+  os: [windows]
+  category: browser-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/*/Cache"
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/*/Code Cache"
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/*/GPUCache"
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/*/Service Worker/CacheStorage"
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/ShaderCache"
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/GrShaderCache"
+      - "%LOCALAPPDATA%/Microsoft/Edge/User Data/GraphiteDawnCache"
+  what: Copies of web pages, images, scripts and compiled graphics Edge saved to load sites faster.
+  creator: Microsoft Edge (also used by apps built on WebView2)
+  if_removed: Sites load a little slower until the cache refills. You stay signed in; favorites and passwords are untouched.
+  restore: Rebuilt automatically as you browse.
+  action: delete
+  sources: ["Microsoft Support: View and delete browser history in Microsoft Edge (cached images and files)"]
+
+- id: edge-profile
+  name: Edge profile
+  os: [windows]
+  category: browser-caches
+  tier: CAUTION
+  match:
+    paths: ["%LOCALAPPDATA%/Microsoft/Edge/User Data", "%LOCALAPPDATA%/Microsoft/Edge/User Data/*"]
+  what: Your Edge profile — favorites, saved passwords, history, cookies, extensions and settings.
+  creator: Microsoft Edge
+  if_removed: Edge starts fresh. Anything not synced to your Microsoft account is lost.
+  restore: Sign in to Edge to restore synced data; the rest only from a backup.
+  action: none
+  sources: ["Microsoft Support: Sign in and sync in Microsoft Edge"]
+
+- id: brave-cache
+  name: Brave cache
+  os: [windows]
+  category: browser-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/*/Cache"
+      - "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/*/Code Cache"
+      - "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/*/GPUCache"
+      - "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/*/Service Worker/CacheStorage"
+      - "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/ShaderCache"
+      - "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/GrShaderCache"
+  what: Copies of web pages, images, scripts and compiled graphics Brave saved to load sites faster.
+  creator: Brave Browser
+  if_removed: Sites load a little slower until the cache refills. Bookmarks, passwords and wallets are untouched.
+  restore: Rebuilt automatically as you browse.
+  action: delete
+  sources: ["Brave Help Center: How do I clear cookies and site data (cached images and files)"]
+
+- id: brave-profile
+  name: Brave profile
+  os: [windows]
+  category: browser-caches
+  tier: CAUTION
+  match:
+    paths: ["%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data", "%LOCALAPPDATA%/BraveSoftware/Brave-Browser/User Data/*"]
+  what: Your Brave profile — bookmarks, passwords, history, crypto wallet data, extensions and settings.
+  creator: Brave Browser
+  if_removed: Brave starts fresh. Anything not synced, including a local wallet, is lost.
+  restore: Restore synced data with Brave Sync; the rest only from a backup.
+  action: none
+  sources: ["Brave Help Center: Brave Sync"]
+
+- id: opera-cache
+  name: Opera cache
+  os: [windows]
+  category: browser-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%LOCALAPPDATA%/Opera Software/*/Cache"
+      - "%LOCALAPPDATA%/Opera Software/*/Default/Cache"
+  what: Copies of web pages and images Opera saved to load sites faster.
+  creator: Opera / Opera GX
+  if_removed: Sites load a little slower until the cache refills.
+  restore: Rebuilt automatically as you browse.
+  action: delete
+  sources: ["Opera Help: Clear browsing data (cached images and files)"]
+
+- id: opera-profile
+  name: Opera profile
+  os: [windows]
+  category: browser-caches
+  tier: CAUTION
+  match:
+    paths: ["%APPDATA%/Opera Software/*"]
+  what: Your Opera profile — bookmarks, passwords, history and settings.
+  creator: Opera / Opera GX
+  if_removed: Opera starts fresh; unsynced data is lost.
+  restore: Restore synced data by signing in to Opera; the rest only from a backup.
+  action: none
+  sources: ["Opera Help: Synchronization"]
+
+# --- Firefox ------------------------------------------------------------
+
+- id: firefox-cache
+  name: Firefox cache
+  os: [windows]
+  category: browser-caches
+  tier: SAFE
+  match:
+    paths:
+      - "%LOCALAPPDATA%/Mozilla/Firefox/Profiles/*/cache2"
+      - "%LOCALAPPDATA%/Mozilla/Firefox/Profiles/*/startupCache"
+      - "%LOCALAPPDATA%/Mozilla/Firefox/Profiles/*/thumbnails"
+  what: Copies of web pages and images Firefox saved to load sites faster.
+  creator: Mozilla Firefox
+  if_removed: Sites load a little slower until the cache refills. Bookmarks and passwords are untouched.
+  restore: Rebuilt automatically as you browse.
+  action: delete
+  sources: ["Mozilla Support: How to clear the Firefox cache"]
+
+- id: firefox-profile
+  name: Firefox profile
+  os: [windows]
+  category: browser-caches
+  tier: CAUTION
+  match:
+    paths: ["%APPDATA%/Mozilla/Firefox/Profiles/*"]
+  what: Your Firefox profile — bookmarks, saved passwords, history, cookies, add-ons and settings.
+  creator: Mozilla Firefox
+  if_removed: Firefox starts fresh; anything not synced to a Mozilla account is lost.
+  restore: Sign in to Firefox Sync to restore synced data; the rest only from a backup.
+  action: none
+  sources: ["Mozilla Support: Profiles — where Firefox stores your bookmarks, passwords and other user data"]
