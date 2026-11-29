@@ -73,7 +73,7 @@
 
 ## 9. Spikes
 
-- [ ] 9.1 Spike: NTFS MFT fast-scan via the elevated helper. Measure speed against the walker on C: and record a go/no-go for v1.1 in `docs/performance.md`.
+- [x] 9.1 Spike: NTFS MFT fast-scan via the elevated helper. Measure speed against the walker on C: and record a go/no-go for v1.1 in `docs/performance.md`.
 
 ## Workflow follow-up
 
