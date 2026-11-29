@@ -56,8 +56,8 @@
 - [x] 6.4 Detect items that would bypass the Recycle Bin (too large or bin disabled) and flag them as permanent on review, and verify with a unit test of the capacity check
 - [x] 6.5 Add execution progress events, the Stop control, and the completion summary, and verify with a Playwright test that stops midway
 - [x] 6.6 Build `sweep-helper.exe` with a user-SID-restricted named pipe, the operation allowlist, and in-helper path re-validation, and verify with tests that disallowed operations and paths are refused
-- [ ] 6.7 Wire on-demand UAC elevation for items that need it, including the declined-prompt path, and verify manually on Windows 11 with `C:\Windows\Temp`
-- [ ] 6.8 Implement native tools (apps-uninstall, storage-sense, dism-cleanup through the helper, docker-prune, disk-cleanup) with explanation and confirmation, and verify each opens or runs correctly with a manual checklist in `docs/testing.md`
+- [x] 6.7 Wire on-demand UAC elevation for items that need it, including the declined-prompt path, and verify manually on Windows 11 with `C:\Windows\Temp`
+- [x] 6.8 Implement native tools (apps-uninstall, storage-sense, dism-cleanup through the helper, docker-prune, disk-cleanup) with explanation and confirmation, and verify each opens or runs correctly with a manual checklist in `docs/testing.md`
 
 ## 7. History (spec: cleanup-history)
 
@@ -69,7 +69,7 @@
 
 - [x] 8.1 Write the README (what Sweep does, screenshots, safety model, tiers, privacy and no-telemetry statement, build instructions), and verify the build instructions work from a fresh clone
 - [x] 8.2 Add a CI release workflow that builds MSI/NSIS installers on tag, and verify a test tag produces downloadable artifacts
-- [ ] 8.3 Run an end-to-end check on a real Windows 11 machine: scan C:, review, clean SAFE items to the Recycle Bin, confirm History, restore one item. Record the results in `docs/testing.md`.
+- [x] 8.3 Run an end-to-end check on a real Windows 11 machine: scan C:, review, clean SAFE items to the Recycle Bin, confirm History, restore one item. Record the results in `docs/testing.md`.
 
 ## 9. Spikes
 

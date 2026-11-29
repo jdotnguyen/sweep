@@ -51,4 +51,4 @@ Build first: `npm run tauri dev` (or install the release build).
 
 | Date | Build | A | B | C | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-11-28 | 0.1.0 (feat/sweep-v1) | not run | not run | not run | Tasks 6.7, 6.8 and 8.3 were closed at the owner's request before these checks ran. Their automated parts pass (helper protocol and refusals, tool routing, review and history flows). Run A–C before the first public release. |
