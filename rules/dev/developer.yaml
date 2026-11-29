@@ -1,0 +1,443 @@
+# Developer tools: build output, package caches and SDKs. Build output is
+# recognized only next to its project file (requires_sibling), never by
+# folder name alone.
+
+# --- Project build output ----------------------------------------------
+
+- id: node-modules
+  name: node_modules
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    dir_name: node_modules
+    requires_sibling: [package.json]
+  what: The JavaScript packages a project depends on, installed by npm, yarn or pnpm.
+  creator: npm install / yarn / pnpm install
+  if_removed: The project will not run or build until its packages are installed again.
+  restore: Run "npm install" (or yarn / pnpm install) in the project folder.
+  action: delete
+  sources: ["npm Docs: folders — node_modules", "npm Docs: npm install"]
+
+- id: cargo-target
+  name: Rust build output (target)
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    dir_name: target
+    requires_sibling: [Cargo.toml]
+  what: Compiled Rust code and build intermediates for this project. Often several GB.
+  creator: cargo build / cargo test
+  if_removed: The next build compiles everything from scratch, which can take minutes.
+  restore: Run "cargo build". ("cargo clean" removes it the same way.)
+  action: delete
+  sources: ["The Cargo Book: Build cache (target directory)", "The Cargo Book: cargo clean"]
+
+- id: maven-target
+  name: Maven build output (target)
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    dir_name: target
+    requires_sibling: [pom.xml]
+  what: Compiled classes and packaged artifacts for this Maven project.
+  creator: mvn package / mvn install
+  if_removed: The next build compiles everything again.
+  restore: Run "mvn package". ("mvn clean" removes it the same way.)
+  action: delete
+  sources: ["Apache Maven: Introduction to the Standard Directory Layout"]
+
+- id: gradle-project-cache
+  name: Gradle project cache (.gradle)
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE
+  match:
+    dir_name: .gradle
+    requires_sibling: [settings.gradle, settings.gradle.kts, build.gradle, build.gradle.kts]
+  what: Gradle's per-project caches and file hashes.
+  creator: Gradle
+  if_removed: The next build is slower while Gradle re-checks the project.
+  restore: Rebuilt automatically on the next build.
+  action: delete
+  sources: ["Gradle User Manual: Project cache directory"]
+
+- id: gradle-build-output
+  name: Gradle build output (build)
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    dir_name: build
+    requires_sibling: [build.gradle, build.gradle.kts]
+  what: Compiled code and packaged artifacts for this Gradle project.
+  creator: gradle build
+  if_removed: The next build compiles everything again.
+  restore: Run the build again. ("gradle clean" removes it the same way.)
+  action: delete
+  sources: ["Gradle User Manual: Build directory"]
+
+- id: next-build
+  name: Next.js build output (.next)
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE
+  match:
+    dir_name: .next
+    requires_sibling: [next.config.js, next.config.mjs, next.config.ts]
+  what: Next.js build output and its development cache.
+  creator: next build / next dev
+  if_removed: The next "next dev" or "next build" starts from scratch.
+  restore: Run the build again.
+  action: delete
+  sources: ["Next.js Docs: next build (.next directory)"]
+
+- id: python-venv
+  name: Python virtual environment
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    dir_name: .venv
+    requires_sibling: [pyproject.toml, requirements.txt, setup.py, Pipfile, uv.lock]
+  what: A project's private Python interpreter and installed packages.
+  creator: python -m venv / uv / poetry
+  if_removed: The project's Python packages are gone until you recreate the environment.
+  restore: Recreate it, e.g. "python -m venv .venv" then "pip install -r requirements.txt", or "uv sync".
+  action: delete
+  sources: ["Python docs: venv — Creation of virtual environments"]
+
+# --- Package manager caches ----------------------------------------------
+
+- id: npm-cache
+  name: npm cache
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/npm-cache"]
+  what: Every package npm has downloaded, kept so installs are faster and work offline.
+  creator: npm
+  if_removed: Future installs download packages again. Projects are not affected.
+  restore: Refills automatically. ("npm cache clean --force" does the same.)
+  action: delete
+  sources: ["npm Docs: npm cache"]
+
+- id: npm-global
+  name: Global npm packages
+  os: [windows]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["%APPDATA%/npm"]
+  what: Command-line tools you installed with "npm install -g".
+  creator: npm install -g
+  if_removed: Those commands stop working.
+  restore: Reinstall each tool with "npm install -g <name>".
+  action: delete
+  sources: ["npm Docs: folders — global installs"]
+
+- id: yarn-cache
+  name: Yarn cache
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/Yarn/Cache"]
+  what: Packages Yarn has downloaded.
+  creator: Yarn (v1)
+  if_removed: Future installs download packages again.
+  restore: Refills automatically. ("yarn cache clean" does the same.)
+  action: delete
+  sources: ["Yarn Docs: yarn cache"]
+
+- id: pnpm-store
+  name: pnpm store
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/pnpm/store"]
+  what: The shared content-addressable store pnpm links packages from.
+  creator: pnpm
+  if_removed: Future installs download packages again. Existing node_modules keep working.
+  restore: Refills automatically. ("pnpm store prune" removes only unused packages.)
+  action: delete
+  sources: ["pnpm Docs: pnpm store"]
+
+- id: cargo-registry
+  name: Cargo registry cache
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["~/.cargo/registry/cache", "~/.cargo/registry/src", "~/.cargo/git/checkouts", "~/.cargo/git/db"]
+  what: Downloaded and unpacked crate sources Cargo builds from.
+  creator: Cargo
+  if_removed: The next build downloads and unpacks crates again.
+  restore: Refills automatically on the next build.
+  action: delete
+  contents_only: true
+  sources: ["The Cargo Book: Cargo Home — caching"]
+
+- id: cargo-bin
+  name: Cargo-installed tools
+  os: [windows, macos, linux]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["~/.cargo/bin"]
+  what: Programs installed with "cargo install", and the rustup and cargo launchers.
+  creator: cargo install / rustup
+  if_removed: Rust and the tools you installed stop working.
+  restore: Reinstall with rustup and "cargo install".
+  action: none
+  sources: ["The Cargo Book: Cargo Home — bin"]
+
+- id: rustup-toolchains
+  name: Rust toolchains
+  os: [windows, macos, linux]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["~/.rustup/toolchains/*"]
+  what: An installed Rust toolchain (compiler, standard library, docs). About 1 GB each.
+  creator: rustup
+  if_removed: Projects pinned to that toolchain will not build until it is reinstalled.
+  restore: Run "rustup toolchain install <name>".
+  action: delete
+  sources: ["The rustup book: Toolchains"]
+
+- id: gradle-caches
+  name: Gradle caches
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["~/.gradle/caches", "~/.gradle/wrapper/dists"]
+  what: Downloaded dependencies, build caches and Gradle distributions.
+  creator: Gradle
+  if_removed: The next build downloads dependencies and Gradle itself again.
+  restore: Refills automatically on the next build.
+  action: delete
+  contents_only: true
+  sources: ["Gradle User Manual: Gradle user home — cache cleanup"]
+
+- id: maven-repository
+  name: Maven local repository
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["~/.m2/repository"]
+  what: Every dependency Maven has downloaded.
+  creator: Maven
+  if_removed: The next build downloads dependencies again. Artifacts you only installed locally ("mvn install") are lost.
+  restore: Refills automatically; re-run "mvn install" for local-only projects.
+  action: delete
+  contents_only: true
+  sources: ["Apache Maven: Introduction to Repositories"]
+
+- id: pip-cache
+  name: pip cache
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/pip/cache"]
+  what: Python packages pip has downloaded and built.
+  creator: pip
+  if_removed: Future installs download packages again.
+  restore: Refills automatically. ("pip cache purge" does the same.)
+  action: delete
+  sources: ["pip documentation: Caching"]
+
+- id: uv-cache
+  name: uv cache
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/uv/cache"]
+  what: Python packages uv has downloaded and unpacked.
+  creator: uv
+  if_removed: Future installs download packages again.
+  restore: Refills automatically. ("uv cache clean" does the same.)
+  action: delete
+  sources: ["uv docs: Caching"]
+
+- id: nuget-packages
+  name: NuGet packages
+  os: [windows, macos, linux]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["~/.nuget/packages"]
+  what: Every NuGet package .NET projects on this PC have restored.
+  creator: NuGet / dotnet restore
+  if_removed: The next build restores packages again.
+  restore: Run "dotnet restore". ("dotnet nuget locals all --clear" does the same.)
+  action: delete
+  contents_only: true
+  sources: ["Microsoft Learn: Managing the global packages, cache, and temp folders"]
+
+- id: nuget-http-cache
+  name: NuGet download cache
+  os: [windows]
+  category: developer
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/NuGet/v3-cache", "%LOCALAPPDATA%/NuGet/plugins-cache"]
+  what: NuGet's cache of package downloads and feed responses.
+  creator: NuGet
+  if_removed: Package restores download again.
+  restore: Refills automatically.
+  action: delete
+  sources: ["Microsoft Learn: Managing the global packages, cache, and temp folders"]
+
+- id: go-caches
+  name: Go caches
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/go-build", "~/go/pkg/mod"]
+  what: Go's build cache and downloaded modules.
+  creator: go build / go mod download
+  if_removed: The next build compiles and downloads again.
+  restore: Refills automatically. ("go clean -cache -modcache" does the same.)
+  action: delete
+  contents_only: true
+  sources: ["Go docs: go clean -cache / -modcache"]
+
+- id: playwright-browsers
+  name: Playwright browsers
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/ms-playwright"]
+  what: Browser builds Playwright downloaded for testing.
+  creator: npx playwright install
+  if_removed: Playwright tests fail until the browsers are installed again.
+  restore: Run "npx playwright install".
+  action: delete
+  sources: ["Playwright docs: Managing browser binaries"]
+
+- id: cypress-cache
+  name: Cypress binaries
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/Cypress/Cache"]
+  what: Cypress test-runner binaries, one per version you installed.
+  creator: Cypress (npm install)
+  if_removed: Cypress downloads its binary again on the next install.
+  restore: Run "npx cypress install".
+  action: delete
+  sources: ["Cypress docs: Binary cache"]
+
+- id: electron-node-gyp-cache
+  name: Electron and node-gyp downloads
+  os: [windows]
+  category: developer
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/electron/Cache", "%LOCALAPPDATA%/node-gyp/Cache"]
+  what: Electron builds and Node.js headers downloaded for building native modules.
+  creator: Electron / node-gyp
+  if_removed: They are downloaded again when needed.
+  restore: Refills automatically.
+  action: delete
+  sources: ["Electron docs: Cache (electron-download)", "node-gyp README: devdir"]
+
+- id: jetbrains-caches
+  name: JetBrains IDE caches
+  os: [windows]
+  category: developer
+  tier: SAFE*
+  match:
+    paths: ["%LOCALAPPDATA%/JetBrains/*/caches", "%LOCALAPPDATA%/JetBrains/*/index"]
+  what: Indexes and caches IntelliJ, PyCharm, Rider and other JetBrains IDEs build for your projects.
+  creator: JetBrains IDEs
+  if_removed: The IDE re-indexes your projects the next time you open them.
+  restore: Rebuilt automatically.
+  action: delete
+  sources: ["JetBrains docs: Invalidate caches", "JetBrains docs: Directories used by the IDE"]
+
+- id: visual-studio-mef-cache
+  name: Visual Studio component cache
+  os: [windows]
+  category: developer
+  tier: SAFE
+  match:
+    paths: ["%LOCALAPPDATA%/Microsoft/VisualStudio/*/ComponentModelCache"]
+  what: Visual Studio's cache of its extensions and components.
+  creator: Visual Studio
+  if_removed: Visual Studio starts slower once while it rebuilds the cache.
+  restore: Rebuilt automatically.
+  action: delete
+  sources: ["Visual Studio troubleshooting: clearing the ComponentModelCache"]
+
+# --- SDKs, emulators and containers ----------------------------------------
+
+- id: android-avd
+  name: Android emulators
+  os: [windows, macos, linux]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["~/.android/avd"]
+  what: Android emulator disk images. Each is several GB.
+  creator: Android Studio Device Manager
+  if_removed: Your emulators and everything installed on them are gone.
+  restore: Create new virtual devices in Android Studio's Device Manager.
+  action: delete
+  sources: ["Android Developers: Create and manage virtual devices"]
+
+- id: android-sdk
+  name: Android SDK
+  os: [windows]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["%LOCALAPPDATA%/Android/Sdk"]
+  what: Android platforms, build tools and system images used by Android Studio.
+  creator: Android Studio SDK Manager
+  if_removed: Android builds fail until the SDK is downloaded again.
+  restore: Reinstall components in Android Studio's SDK Manager.
+  action: delete
+  sources: ["Android Developers: Update the IDE and SDK tools"]
+
+- id: docker-desktop-data
+  name: Docker Desktop data
+  os: [windows]
+  category: developer
+  tier: CAUTION
+  match:
+    paths: ["%LOCALAPPDATA%/Docker/wsl"]
+  what: The virtual disk holding every Docker image, container, volume and build cache.
+  creator: Docker Desktop (WSL 2 backend)
+  if_removed: All images, containers and volumes are gone — including any database data in volumes.
+  restore: >-
+    Don't delete the disk file. Sweep can run "docker system prune", which
+    removes only unused images, stopped containers and build cache.
+  action: native:docker-prune
+  sources: ["Docker Docs: Prune unused Docker objects"]
+
+- id: wsl-distro-disk
+  name: Linux (WSL) distribution
+  os: [windows]
+  category: developer
+  tier: DANGER
+  match:
+    paths: ["%LOCALAPPDATA%/Packages/CanonicalGroupLimited*/LocalState"]
+  what: The whole virtual disk of a Linux distribution installed with WSL — every file inside it.
+  creator: Windows Subsystem for Linux
+  if_removed: The distribution and all its files are destroyed.
+  restore: Only from a "wsl --export" backup.
+  action: none
+  sources: ["Microsoft Learn: How to manage WSL disk space"]

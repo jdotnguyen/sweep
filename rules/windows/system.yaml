@@ -1,0 +1,204 @@
+# Protected Windows locations. Sweep never deletes these as files; the
+# DANGER floor in src-tauri/src/classify/floor.rs enforces that whatever a
+# rule says. These rules exist so the info panel can explain what they are.
+
+- id: windows-dir
+  name: Windows
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%WINDIR%"]
+  what: The Windows operating system itself — system programs, drivers, fonts and settings.
+  creator: Windows Setup
+  if_removed: Windows stops working and may not start at all.
+  restore: Only by repairing or reinstalling Windows.
+  action: none
+  sources: ["Microsoft Learn: Windows folder structure"]
+
+- id: winsxs
+  name: Component store (WinSxS)
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%WINDIR%/WinSxS"]
+  what: >-
+    The component store: every version of every Windows component, used for
+    updates, repairs and optional features. Most files are hard links shared
+    with System32, so it looks much bigger in Explorer than it really is.
+  creator: Windows Update and Windows Setup
+  if_removed: >-
+    Deleting files here by hand breaks updates, repairs and features, and can
+    stop Windows from starting.
+  restore: >-
+    Not by hand. Sweep can run Microsoft's supported cleanup
+    (DISM /StartComponentCleanup), which safely removes superseded versions.
+  action: native:dism-cleanup
+  needs_admin: true
+  sources: ["Microsoft Learn: Clean up the WinSxS folder"]
+
+- id: windows-installer-cache
+  name: Windows Installer cache
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%WINDIR%/Installer"]
+  what: Copies of the .msi and .msp packages of installed programs.
+  creator: Windows Installer
+  if_removed: >-
+    Programs can no longer be updated, repaired or uninstalled, and some
+    updates fail.
+  restore: Only by reinstalling each affected program.
+  action: none
+  sources: ["Microsoft Learn: Windows Installer cache (%windir%\\Installer) must not be deleted"]
+
+- id: system32
+  name: System32
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%WINDIR%/System32", "%WINDIR%/SysWOW64"]
+  what: Core Windows programs, libraries and drivers.
+  creator: Windows Setup and Windows Update
+  if_removed: Windows stops working.
+  restore: Only by repairing or reinstalling Windows.
+  action: none
+  sources: ["Microsoft Learn: Windows system folders"]
+
+- id: program-files
+  name: Installed program
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%PROGRAMFILES%/*", "%PROGRAMFILES(X86)%/*"]
+  what: The files of an installed program.
+  creator: The program's installer
+  if_removed: >-
+    Deleting the folder leaves the program half-installed: shortcuts, settings
+    and uninstall entries break.
+  restore: Reinstall the program.
+  action: native:apps-uninstall
+  sources: ["Microsoft Support: Uninstall or remove apps and programs in Windows"]
+
+- id: windows-apps
+  name: Microsoft Store apps
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%PROGRAMFILES%/WindowsApps"]
+  what: Apps installed from the Microsoft Store.
+  creator: Microsoft Store
+  if_removed: Store apps stop working and cannot be updated or removed cleanly.
+  restore: Reinstall from the Microsoft Store.
+  action: native:apps-uninstall
+  sources: ["Microsoft Support: Uninstall or remove apps and programs in Windows"]
+
+- id: package-cache
+  name: Installer package cache
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%PROGRAMDATA%/Package Cache"]
+  what: Setup packages that Visual Studio, .NET and other installers keep for repairs and uninstalls.
+  creator: WiX Burn-based installers (Visual Studio, .NET, Visual C++ runtimes)
+  if_removed: Affected programs may fail to update, repair or uninstall.
+  restore: Reinstall the affected program.
+  action: none
+  sources: ["WiX Toolset documentation: Burn package cache"]
+
+- id: pagefile
+  name: Page file
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%SYSTEMDRIVE%/pagefile.sys", "%SYSTEMDRIVE%/swapfile.sys"]
+  what: Virtual memory. Windows moves data here when RAM is full.
+  creator: Windows memory manager
+  if_removed: It is in use and cannot be deleted; Windows recreates it at boot.
+  restore: >-
+    To change its size, use System Properties > Advanced > Performance
+    Settings > Virtual memory.
+  action: none
+  sources: ["Microsoft Learn: Introduction to the page file"]
+
+- id: hiberfil
+  name: Hibernation file
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%SYSTEMDRIVE%/hiberfil.sys"]
+  what: The contents of memory saved for hibernation and Fast Startup.
+  creator: Windows power management
+  if_removed: It is in use and cannot be deleted while hibernation is on.
+  restore: >-
+    To reclaim it, turn hibernation off in an administrator terminal with
+    "powercfg /hibernate off" (this also disables Fast Startup).
+  action: none
+  sources: ["Microsoft Learn: How to disable and re-enable hibernation"]
+
+- id: system-volume-information
+  name: System Volume Information
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%SYSTEMDRIVE%/System Volume Information"]
+  what: System Restore points, shadow copies and indexing data. Often large.
+  creator: System Restore and Volume Shadow Copy
+  if_removed: Restore points and previous file versions are lost.
+  restore: >-
+    Not by hand. To reclaim space, use Disk Cleanup > More Options > System
+    Restore and Shadow Copies, or lower the space System Protection may use.
+  action: native:disk-cleanup
+  sources: ["Microsoft Support: System Restore"]
+
+- id: recycle-bin
+  name: Recycle Bin
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%SYSTEMDRIVE%/$Recycle.Bin"]
+  what: Files you deleted, kept so you can restore them.
+  creator: Windows Explorer
+  if_removed: Deleted files can no longer be restored.
+  restore: Empty it yourself from the Recycle Bin on the desktop when you are sure.
+  action: none
+  sources: ["Microsoft Support: Recover lost or deleted files"]
+
+- id: user-profile
+  name: Your user folder
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%USERPROFILE%", "%USERPROFILE%/AppData", "%APPDATA%", "%LOCALAPPDATA%", "%PROGRAMDATA%"]
+  what: Holds your files and the settings of every program you use.
+  creator: Windows, when your account was created
+  if_removed: Your account and your programs' settings break.
+  restore: Only from a backup.
+  action: none
+  item_only: true
+  sources: ["Microsoft Learn: User profiles"]
+
+- id: program-data-microsoft
+  name: Windows program data
+  os: [windows]
+  category: system
+  tier: DANGER
+  match:
+    paths: ["%PROGRAMDATA%/Microsoft"]
+  what: Machine-wide data for Windows features such as Defender, the Start menu and error reporting.
+  creator: Windows
+  if_removed: Windows features break.
+  restore: Only by repairing Windows.
+  action: none
+  sources: ["Microsoft Learn: ProgramData folder"]
