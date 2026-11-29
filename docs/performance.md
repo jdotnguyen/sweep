@@ -46,9 +46,15 @@ cargo run --release --manifest-path src-tauri/Cargo.toml --example mft_spike -- 
 
 | Date | Machine | Records | Enumeration time | Walker time (above) | Decision |
 |---|---|---|---|---|---|
-| _pending_ | | | | 14.8 s | _pending_ |
+| 2026-11-28 | Same PC as the walker benchmark | 1,404,014 (359,628 folders, 70.5 MB of names) | 6.09 s | 14.8 s | **No-go for v1.1** |
 
 **How to decide for v1.1:**
 - The walker already scans 1.3M items in about 15 s unelevated.
 - An MFT path needs the elevated helper on every scan (a UAC prompt each time), and raw `$MFT` parsing, which is a large, delicate piece of code.
 - Recommend **go** only if enumeration plus estimated size parsing is under about 3 s and users want "instant" scans enough to accept a prompt. Otherwise **no-go**: keep the walker, and consider an optional "elevated scan" only to count the folders that are unreadable today.
+
+### Result
+
+Enumerating the MFT took **6.1 s**. That is about 2.4x faster than the walker, but for names and parent links only, while the walker's 14.8 s already includes sizes, file IDs and dates. Getting sizes from the MFT means also reading and parsing every `$MFT` record, so a complete MFT scan would land well above 6 s, nowhere near the roughly 3 s bar set above.
+
+**Decision: no-go for v1.1.** A gain of under 2x doesn't justify a UAC prompt on every scan plus a raw NTFS parser in the elevated helper. Keep the unelevated walker. Revisit only if users ask for an optional elevated scan to measure the 589 folders that are unreadable today.
